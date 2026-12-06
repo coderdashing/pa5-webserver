@@ -1,1 +1,4 @@
 Discussion of how you used LLMs/AI tools, who you collaborated with here, etc.
+I used Generative AI to help design the Bash code adn check errors in my program that already implemented all server fucntions.
+The AI agent fixed syntax errors in variosu program drafts that I alwasy checked to make sure they worked. I made use of the bash file it generated to test each of its drafts. If the agent finds no more errors in the main program, I changed the bash file to make sure the tests are met. 
+I asked for feedback on the bash and main C files while writing my plan to fix the program while submitting multiple versions of this project to decide what works

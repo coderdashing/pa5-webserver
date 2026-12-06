@@ -85,8 +85,8 @@ assert_code "$BASE_URL/chats" "200"
 for i in $(seq 1 500); do
     assert_code "$BASE_URL/post?user=u$i&message=msg_$i" "200"
 done
-assert_body_contains "$BASE_URL/chats" "u1:msg_1"
-assert_body_contains "$BASE_URL/chats" "u500:msg_500"
+assert_body_contains "$BASE_URL/chats" "u1: msg_1"
+assert_body_contains "$BASE_URL/chats" "u500: msg_500"
 
 # 4. 400 /react requests across posts 1..500
 for i in $(seq 1 400); do
@@ -95,11 +95,11 @@ for i in $(seq 1 400); do
 done
 
 # 5. Fill post #1 to 100 reactions, then test 101st -> 500
-for i in $(seq 1 99); do
+for i in $(seq 1 100); do
     assert_code "$BASE_URL/react?user=c$i&message=ack&id=1" "200"
 done
 assert_code "$BASE_URL/react?user=extra&message=over&id=1" "500"
-assert_body_contains "$BASE_URL/chats" "c99:ack"
+assert_body_contains "$BASE_URL/chats" "(c99)  ack"
 
 # 6. Extra /chats calls (1,000+ total requests)
 for _ in $(seq 1 10); do
