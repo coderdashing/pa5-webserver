@@ -52,37 +52,56 @@ assert_code() {
     fi
 }
 
-# 1 initial /chats request
+assert_body_contains() {
+    local url="$1"
+    local needle="$2"
+    local body
+    body=$(curl -s --globoff "$url")
+    TOTAL=$((TOTAL + 1))
+    if grep -qF -- "$needle" <<<"$body"; then
+        PASSED=$((PASSED + 1))
+    else
+        FAILED=$((FAILED + 1))
+        echo "FAIL [$TOTAL]: $url missing '$needle'"
+    fi
+}
+
+# 1. Initial /chats
 assert_code "$BASE_URL/chats" "200"
 
-# 8 invalid/error requests
+# 2. Invalid paths & 400 checks (plus verifying /chats doesn't mutate)
+assert_code "$BASE_URL/chat" "404"
 assert_code "$BASE_URL/bogus" "404"
 assert_code "$BASE_URL/post" "400"
 assert_code "$BASE_URL/post?user=alice" "400"
 assert_code "$BASE_URL/post?message=hi" "400"
 assert_code "$BASE_URL/post?user=toolongusername12345&message=hi" "400"
 assert_code "$BASE_URL/react" "400"
-assert_code "$BASE_URL/react?user=bob&message=ok&id=50" "400"
+assert_code "$BASE_URL/react?user=bob&message=ok&id=1" "400"
 assert_code "$BASE_URL/react?user=bob&message=toolongreaction123&id=1" "400"
+assert_code "$BASE_URL/chats" "200"
 
-# 500 /post requests
+# 3. 500 /post requests + sample body check
 for i in $(seq 1 500); do
     assert_code "$BASE_URL/post?user=u$i&message=msg_$i" "200"
 done
+assert_body_contains "$BASE_URL/chats" "u1:msg_1"
+assert_body_contains "$BASE_URL/chats" "u500:msg_500"
 
-# 400 /react requests across posts 1..500
+# 4. 400 /react requests across posts 1..500
 for i in $(seq 1 400); do
     target=$(( (i % 500) + 1 ))
     assert_code "$BASE_URL/react?user=r$i&message=nice&id=$target" "200"
 done
 
-# 100 more /react requests on post #1 (already has 1 reaction from i=500 -> reaches 100, then 101st -> 500)
+# 5. Fill post #1 to 100 reactions, then test 101st -> 500
 for i in $(seq 1 99); do
     assert_code "$BASE_URL/react?user=c$i&message=ack&id=1" "200"
 done
 assert_code "$BASE_URL/react?user=extra&message=over&id=1" "500"
+assert_body_contains "$BASE_URL/chats" "c99:ack"
 
-# 10 /chats requests
+# 6. Extra /chats calls (1,000+ total requests)
 for _ in $(seq 1 10); do
     assert_code "$BASE_URL/chats" "200"
 done
@@ -96,3 +115,4 @@ echo "Total reqs   : $TOTAL"
 echo "Passed       : $PASSED"
 echo "Failed       : $FAILED"
 echo "/chats lines : $LINES (expected 1000)"
+

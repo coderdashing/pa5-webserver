@@ -62,7 +62,7 @@ void format_timestamp(time_t timestamp, char *buffer)
         return;
     }   
 
-    strftime(buffer, 17, "%Y-%m-%d %H:%M", tm_info);
+    strftime(buffer, 21,"%Y-%m-%d %H:%M:%S", tm_info);
 }
 
 /* Simple helper to extract query param key (e.g., "user=") up to '&' or ' ' */
@@ -123,7 +123,7 @@ void send_chats(int client)
 	char line[1024];
 	for(int i = 0; i < lastid; i++){
 		format_timestamp(posts[i].timestamp, ts);
-		int n = snprintf(line, sizeof(line), "[%d:%s] %s:%s\n",
+		int n = snprintf(line, sizeof(line), "[#%d %s] %s: %s\n",
 		                 posts[i].id, ts, posts[i].name, posts[i].msg);
 		if(n > 0){
 			while(used + n + 1 > cap){
@@ -140,7 +140,7 @@ void send_chats(int client)
 			used += n;
 		}
 		for(int j = 0; j < posts[i].numreact; j++){
-			int rn = snprintf(line, sizeof(line), "\t\t\t%s:%s\n",
+			int rn = snprintf(line, sizeof(line), "\t\t\t(%s)  %s\n",
 			                  posts[i].reactions[j].name, posts[i].reactions[j].msg);
 			if(rn > 0){
 				while(used + rn + 1 > cap){
