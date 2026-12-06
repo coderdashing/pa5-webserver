@@ -3,7 +3,21 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+struct reaction{
+	char name[15];
+	char msg[256];
+}
+struct post{
+	int id;
+	time_t timestamp;
+	char name[15];
+	char msg[256];
+	int numreact;
+	struct reaction reactions[100];
+}
+int lastid = 0;
 char segment[10000];
+struct post posts[100000];
 char *recognize_path(char *request)
 {
     // TODO: Implement this function
@@ -52,11 +66,27 @@ void format_timestamp(time_t timestamp, char *buffer)
 // HTTP request, and client is the socket to write the response to.
 void handle_request(char *request, int client) {
     // TODO
+	char buffer[1024]
 	char *ref = recognize_path(request);
-	if(ref == NULL)
-		return;
+	char res[1024];
+	if(ref == NULL){
+		strcpy(buffer,"HTTP/1.1 404 Not Found\r\n");
+    
+        strcat(buffer,"Content-Type: text/plain\r\n");
+        strcat(buffer,"\r\n");
+        strcat(buffer,"Not found\r\n");
+        send(client,buffer,strlen(buffer),0);	
+		return;	
+	}
 	if(strcmp(ref,"post") == 0){
-	
+		strcpy(buffer,"");
+		char next[1024];
+		for (int i = 0; i < lastid; i++){
+			strcat(next,"[%d:%d] %s:%s\n",posts[i]->id,posts[i]->timestamp,posts[i]->name,posts[i]->msg);
+			for(int j = 0; j < posts[i]->reactnum; j++){
+				strcat(buffer,"\t\t\t%s:%s",posts[i]->reactions[i]->name,reactions[i]->msg);
+			}
+		}
 
 	}
 	else if(strcmp(ref,"chats") == 0){
@@ -66,6 +96,8 @@ void handle_request(char *request, int client) {
 
 
 	}
+	send(client_socket,buffer,strlen(buffer),0);
+
 }
 
 int main(int argc, char *argv[]) {
