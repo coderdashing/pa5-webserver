@@ -22,8 +22,7 @@ struct post{
 
 int lastid = 0;
 char segment[10000];
-struct post posts[100000];
-
+struct post *posts = NULL;
 char *recognize_path(char *request)
 {
     if(request == NULL || (char*)strstr(request,"GET /") == NULL)
@@ -299,7 +298,12 @@ int status;
 }
 
 int main(int argc, char *argv[]) {
-    int port = 0; // 0 lets the operating system pick an open port
+    posts = calloc(100000, sizeof(struct post));
+    if (posts == NULL) {
+        perror("calloc");
+        return 1;
+    }
+	int port = 0; // 0 lets the operating system pick an open port
     if (argc >= 2) {
         port = atoi(argv[1]);
     }
